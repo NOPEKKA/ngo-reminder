@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เตือนโง่ๆ</title>
+<meta name="description" content="แอปเตือนโง่ๆ: กินน้ำ กระพริบตา ไถ TikTok ไปฉี่ หายใจ ดังจนกว่าจะกดหยุด">
+<meta name="theme-color" content="#1f72ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f2f2f2);--soft:light-dark(#f1f1f1,#1f1f1f);--mute:light-dark(#666,#aaa);--line:light-dark(#d6d6d6,#3a3a3a);
+--water:#1f72ff;--blink:#ffc400;--tok:#ff2d6f;--pee:#8a5cff;--breath:#00bcd9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mitr,system-ui,sans-serif;overflow-x:clip}
+main{max-width:600px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:40px;line-height:1.05;margin:0;font-weight:700}
+h2{font-size:24px;line-height:1.15;margin:24px 0 10px}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--soft);color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+#bar{margin:14px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bar .main{background:var(--ink);color:var(--bg);font-weight:500}
+.note{font-size:14px;color:var(--mute)}
+nav{display:flex;gap:6px;margin:18px 0 0;background:var(--soft);padding:5px;border-radius:16px}
+nav button{flex:1;background:none;font-weight:500}
+nav button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px #0002}
+#alerts{display:grid;gap:12px;margin:16px 0 0}
+.alert{border-radius:22px;padding:18px;display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;color:#fff;animation:pop .35s ease-out}
+.alert.dark{color:#141414}
+.alert.ring{animation:pop .35s ease-out,shake .5s .35s infinite}
+.alert h3{margin:0;font-size:24px;line-height:1.1}
+.alert p{margin:4px 0 0;font-size:15px;opacity:.92}
+.alert .late{font-variant-numeric:tabular-nums;font-size:14px;opacity:.85}
+.alert .btns{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.alert .tick{background:#fff;color:#141414;font-size:22px;font-weight:700;min-height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.alert .tick svg{width:30px;height:30px}
+.alert .snz{background:#0003;color:inherit;border-radius:18px;font-size:15px}
+.alert .ico{width:72px;height:72px}
+@keyframes pop{0%{transform:scale(.85);opacity:0}70%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-1.2deg)}40%{transform:rotate(1.2deg)}60%{transform:rotate(-.8deg)}80%{transform:rotate(.8deg)}}
+.ico .lid{animation:lid 1.6s infinite}
+@keyframes lid{0%,80%,100%{transform:scaleY(0)}88%{transform:scaleY(1)}}
+.view{display:none}.view.on{display:block}
+#cards{display:grid;gap:12px;margin:16px 0 0}
+.card{background:var(--soft);border-radius:22px;padding:16px;display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center}
+.card .ico{width:56px;height:56px}
+.badge{border-radius:16px;display:block}
+.card h3{margin:0;font-size:20px;line-height:1.15}
+.left{font-size:14px;color:var(--mute)}
+.left b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;font-size:17px}
+.sw{width:58px;height:34px;min-height:34px;padding:0;border-radius:99px;background:light-dark(#cfcfcf,#444);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-pressed=true]::after{transform:translateX(24px)}
+.sw[aria-pressed=true]{background:var(--c,var(--ink))}
+.chips{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.chips button{background:var(--bg);color:var(--ink);min-height:40px;padding:6px 12px;font-size:15px;border-radius:12px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips label{display:flex;align-items:center;gap:5px}
+input[type=number],select{width:68px;font:inherit;font-size:16px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+select{width:auto}
+/* dashboard */
+.hero{background:var(--ink);color:var(--bg);border-radius:22px;padding:20px;margin:16px 0 0}
+.hero b{font-size:52px;line-height:1;display:block}
+.hero span{opacity:.75;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:10px 0 0}
+.tiles div{border-radius:16px;padding:12px;background:var(--soft);font-size:13px;color:var(--mute);border-top:5px solid var(--c)}
+.tiles b{display:block;font-size:30px;line-height:1.1;color:var(--ink)}
+.week{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:64px minmax(0,1fr) 36px;gap:10px;align-items:center;font-size:14px}
+.day .track{height:26px;border-radius:8px;background:var(--soft);overflow:hidden;display:flex}
+.day .track i{display:block;height:100%}
+.day .n{text-align:end;font-weight:500;font-variant-numeric:tabular-nums}
+.day.today .d{font-weight:700}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-inline-end:5px}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 12px;border-radius:14px;background:var(--soft);font-size:15px;align-items:center}
+.row b{font-variant-numeric:tabular-nums}
+/* settings */
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.set p{margin:0}.set small{display:block;color:var(--mute);font-size:14px}
+input[type=range]{width:140px;accent-color:var(--water)}
+.danger{background:#ff2d6f22;color:var(--tok);font-weight:500}
+footer{margin:22px 0 0;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.alert,.alert.ring,.ico .lid{animation:none}.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>เตือนโง่ๆ</h1>
+  <p class="sub">กินน้ำ · กระพริบตา · ไถ TikTok · ไปฉี่ · หายใจ — ดังจนกว่าจะกดหยุด</p>
+  <div id="bar"></div>
+  <section id="alerts" aria-live="assertive"></section>
+  <nav role="tablist">
+    <button role="tab" data-v="list" aria-selected="true">เตือน</button>
+    <button role="tab" data-v="dash" aria-selected="false">แดชบอร์ด</button>
+    <button role="tab" data-v="set" aria-selected="false">ตั้งค่า</button>
+  </nav>
+  <section class="view on" id="v-list"><div id="cards"></div></section>
+  <section class="view" id="v-dash"></section>
+  <section class="view" id="v-set"></section>
+  <footer>ทุกอย่างเก็บไว้ในเครื่องนี้เท่านั้น</footer>
+</main>
+<script>
+{
+const ICONS={
+ water:'<svg class="ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fff" opacity=".22"/><path d="M32 10C25 21 18 29 18 38a14 14 0 0 0 28 0c0-9-7-17-14-28z" fill="#fff"/><path d="M26 39a6 6 0 0 0 6 6" stroke="#1f72ff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ blink:'<svg class="ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fff" opacity=".35"/><path d="M8 32c7-10 15-15 24-15s17 5 24 15c-7 10-15 15-24 15S15 42 8 32z" fill="#fff"/><circle cx="32" cy="32" r="8" fill="#141414"/><circle cx="35" cy="29" r="2.5" fill="#fff"/><g class="lid" style="transform-origin:32px 17px"><path d="M8 32c7-10 15-15 24-15s17 5 24 15z" fill="#141414"/><path d="M8 32c7 10 15 15 24 15s17-5 24-15z" fill="#141414"/></g></svg>',
+ tok:'<svg class="ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fff" opacity=".22"/><rect x="20" y="10" width="24" height="44" rx="5" fill="#141414"/><rect x="23" y="15" width="18" height="32" rx="2" fill="#fff"/><path d="M34 21v12a4 4 0 1 1-4-4" stroke="#ff2d6f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 21c1 3 3 4 5 4" stroke="#25f4ee" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="32" cy="50.5" r="1.6" fill="#fff"/></svg>',
+ pee:'<svg class="ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fff" opacity=".22"/><rect x="18" y="12" width="14" height="18" rx="3" fill="#fff"/><path d="M16 30h34a3 3 0 0 1 0 6c-2 8-8 12-15 12h-4l2 6H21l2-8c-5-3-7-8-7-13z" fill="#fff"/><ellipse cx="34" cy="33" rx="12" ry="2" fill="#8a5cff" opacity=".5"/></svg>',
+ breath:'<svg class="ico" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#fff" opacity=".3"/><path d="M12 24h26a6 6 0 1 0-6-6" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M10 34h36a6 6 0 1 1-6 6" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M16 44h12" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>'
+};
+const TICK='<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const KINDS=[
+ {id:'water',name:'กินน้ำ',def:1800,done:'กินแล้ว',unit:'แก้ว',dark:0,tone:[660,880],
+  msgs:['กินน้ำเดี๋ยวนี้ ร่างกายเริ่มเป็นลูกเกดแล้ว','จิบน้ำหน่อย ไม่งั้นจะกลายเป็นปลาเค็ม','น้ำ 1 แก้ว ชีวิตดีขึ้น 0.3%','ไตส่งข้อความมา: ขอน้ำหน่อยครับ']},
+ {id:'blink',name:'กระพริบตา',def:900,done:'กระพริบแล้ว',unit:'ครั้ง',dark:1,tone:[990,990],
+  msgs:['กระพริบตา! ... 1 ... 2 ... 3','ตาแห้งเป็นทะเลทรายแล้ว กระพริบด่วน','ละสายตาจากจอ แล้วกระพริบช้าๆ 5 ที','จ้องจอนานไปแล้ว หลับตา 3 วิ']},
+ {id:'tok',name:'ไถ TikTok',def:3600,done:'ไถแล้ว',unit:'รอบ',dark:0,tone:[520,780],
+  msgs:['ถึงเวลาไถ TikTok แล้ว สมองว่างเกินไป','ไปดูแมวเต้น 1 คลิปด่วน','ภารกิจ: ไถ 3 คลิปแล้วกลับมาทำงาน','สมองต้องการโดพามีน กรุณาไถ']},
+ {id:'pee',name:'ไปฉี่',def:5400,done:'ฉี่แล้ว',unit:'รอบ',dark:0,tone:[440,330],
+  msgs:['กินน้ำไปเยอะ ถึงคิวปล่อยแล้ว','กระเพาะปัสสาวะยื่นใบลาออก ไปห้องน้ำด่วน','อั้นไว้ไม่ได้เท่ไหร่ ไปฉี่','ห้องน้ำคิดถึงคุณ']},
+ {id:'breath',name:'หายใจ',def:1200,done:'หายใจแล้ว',unit:'ครั้ง',dark:1,tone:[392,523],
+  msgs:['ลืมหายใจรึเปล่า หายใจเข้า... ออก...','หายใจเข้าลึกๆ 4 วิ ค้าง 4 วิ ออก 4 วิ','ไหล่ยกขึ้นมาถึงหูแล้ว ปล่อยลง หายใจยาวๆ','ยังมีชีวิตอยู่ใช่มั้ย พิสูจน์ด้วยการหายใจ']}
+];
+const CHOICES=[30,60,300,900,1800,3600];
+const K='ngo-remind-v1';
+const dkey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- state (+ migrate v1) ---------- */
+let S;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||typeof S!=='object')S={};
+S.k=S.k||{};S.hist=S.hist||{};
+S.set=Object.assign({alarm:true,vol:.6,nag:60,snooze:60,awake:false},S.set);
+for(const k of KINDS){
+  const st=S.k[k.id]||(S.k[k.id]={});
+  if(st.sec==null)st.sec=st.min?st.min*60:k.def;
+  if(st.on==null)st.on=true;
+  if(!st.next)st.next=Date.now()+st.sec*1000;
+  if(st.count){const day=S.day||dkey();const h=S.hist[day]||(S.hist[day]={});h[k.id]={n:(h[k.id]?.n||0)+st.count,late:0}}
+  delete st.min;delete st.count;
+}
+delete S.day;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+save();
+
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const human=sec=>{const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return [h&&h+' ชม.',m&&m+' นาที',s&&s+' วิ'].filter(Boolean).join(' ')||'0 วิ'};
+const pendingKinds=()=>KINDS.filter(k=>S.k[k.id].pending);
+
+/* ---------- sound ---------- */
+let ac=null;
+function audio(){try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+function tone(freqs,startIn){
+  const a=audio();if(!a||S.set.vol<=0)return;
+  freqs.forEach((hz,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=hz;
+    const t=a.currentTime+startIn+i*.13,v=S.set.vol*.18;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setValueAtTime(v,t+.09);g.gain.linearRampToValueAtTime(0,t+.11);
+    o.connect(g).connect(a.destination);o.start(t);o.stop(t+.12)});
+}
+const chime=k=>tone(k.tone,0);
+const ring=k=>{tone([...k.tone,...k.tone],0);tone([...k.tone,...k.tone],.6)};
+
+/* ---------- notifications ---------- */
+let reg=null;
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.ready.then(r=>reg=r);
+}
+const perm=()=>'Notification' in window?Notification.permission:'none';
+async function notify(k,msg){
+  if(perm()!=='granted')return;
+  const o={body:msg,tag:'ngo-'+k.id,renotify:true,requireInteraction:true,icon:'icon-192.png'};
+  try{if(reg)await reg.showNotification(k.name+'!',o);else new Notification(k.name+'!',o)}catch(e){}
+}
+function unnotify(id){reg?.getNotifications({tag:'ngo-'+id}).then(l=>l.forEach(n=>n.close())).catch(()=>{})}
+function setTitle(){const n=pendingKinds().length;document.title=(n?'('+n+') ':'')+'เตือนโง่ๆ'}
+
+/* ---------- core ---------- */
+function fire(k){
+  const st=S.k[k.id],now=Date.now();
+  st.pending={msg:pick(k.msgs),at:now,nag:now};
+  save();renderAlerts();chime(k);notify(k,st.pending.msg);setTitle();
+}
+function stop(id){
+  const st=S.k[id];if(!st.pending)return;
+  const day=dkey(),h=S.hist[day]||(S.hist[day]={}),r=h[id]||(h[id]={n:0,late:0});
+  r.n++;r.late+=Date.now()-st.pending.at;
+  st.pending=null;st.next=Date.now()+st.sec*1000;unnotify(id);
+  save();renderAlerts();loop();setTitle();renderDash();
+}
+function snooze(id){
+  const st=S.k[id];st.pending=null;st.next=Date.now()+S.set.snooze*1000;unnotify(id);
+  save();renderAlerts();loop();setTitle();
+}
+function toggle(id){
+  const st=S.k[id];st.on=!st.on;st.pending=null;unnotify(id);if(st.on)st.next=Date.now()+st.sec*1000;
+  save();renderCards();renderAlerts();setTitle();
+}
+let lastRing=0;
+function loop(){
+  const now=Date.now();
+  for(const k of KINDS){
+    const st=S.k[k.id];if(!st.on)continue;
+    if(st.pending){
+      if(now-st.pending.nag>=S.set.nag*1000){st.pending.nag=now;save();notify(k,'ยังไม่กดหยุด! '+st.pending.msg);if(!S.set.alarm)chime(k)}
+    }else if(now>=st.next)fire(k);
+  }
+  const pend=pendingKinds();
+  if(S.set.alarm&&pend.length&&now-lastRing>=1500){lastRing=now;ring(pend[Math.floor(now/1500)%pend.length])}
+  for(const k of KINDS){
+    const el=document.getElementById('left-'+k.id),st=S.k[k.id];if(!el)continue;
+    el.innerHTML=!st.on?'ปิดอยู่':st.pending?'<b>ถึงเวลาแล้ว!</b>':'อีก <b>'+fmt(st.next-now)+'</b>';
+  }
+  for(const k of pend){const el=document.getElementById('late-'+k.id);if(el)el.textContent='ดังมาแล้ว '+fmt(now-S.k[k.id].pending.at)}
+}
+
+/* ---------- render ---------- */
+function renderAlerts(){
+  $('#alerts').innerHTML=pendingKinds().map(k=>`<div class="alert ${k.dark?'dark':''} ${S.set.alarm?'ring':''}" style="background:var(--${k.id})">
+    ${ICONS[k.id]}<div><h3>${k.name}!</h3><p>${String(S.k[k.id].pending.msg).replace(/[<>&]/g,'')}</p><div class="late" id="late-${k.id}"></div></div>
+    <div class="btns"><button class="tick" data-stop="${k.id}">${TICK}${S.set.alarm?'หยุด · ':''}${k.done}</button>
+    <button class="snz" data-snz="${k.id}">เลื่อน ${human(S.set.snooze)}</button></div></div>`).join('');
+}
+function renderCards(){
+  $('#cards').innerHTML=KINDS.map(k=>{
+    const st=S.k[k.id],custom=!CHOICES.includes(st.sec);
+    return `<div class="card" style="--c:var(--${k.id})">
+      <span class="badge" style="background:var(--${k.id})">${ICONS[k.id]}</span>
+      <div><h3>${k.name}</h3><div class="left" id="left-${k.id}"></div></div>
+      <button class="sw" data-sw="${k.id}" aria-pressed="${st.on}" aria-label="เปิดปิด ${k.name}"></button>
+      <div class="chips">ทุก
+        ${CHOICES.map(s=>`<button data-k="${k.id}" data-s="${s}" aria-pressed="${st.sec===s}">${human(s)}</button>`).join('')}
+        <label>หรือ <input type="number" min="0" max="600" inputmode="numeric" data-min="${k.id}" value="${custom?Math.floor(st.sec/60):''}" placeholder="0"> นาที</label>
+        <label><input type="number" min="0" max="59" inputmode="numeric" data-sec="${k.id}" value="${custom?st.sec%60:''}" placeholder="0"> วิ</label>
+      </div></div>`}).join('');
+  loop();
+}
+function renderDash(){
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+  const tot=(day,id)=>S.hist[dkey(day)]?.[id]?.n||0;
+  const dayTot=d=>KINDS.reduce((s,k)=>s+tot(d,k.id),0);
+  const today=days[6],th=S.hist[dkey(today)]||{},tn=dayTot(today);
+  const max=Math.max(1,...days.map(dayTot));
+  const all={};let allN=0;for(const day in S.hist)for(const id in S.hist[day]){all[id]=(all[id]||0)+S.hist[day][id].n;allN+=S.hist[day][id].n}
+  const wk=KINDS.map(k=>days.reduce((s,d)=>s+tot(d,k.id),0));
+  const best=KINDS[wk.indexOf(Math.max(...wk))];
+  const lat=KINDS.filter(k=>th[k.id]?.n).map(k=>`<div class="row"><span>${k.name} — กดหยุดช้าเฉลี่ย</span><b>${human(Math.round(th[k.id].late/th[k.id].n/1000))}</b></div>`).join('');
+  $('#v-dash').innerHTML=`
+    <div class="hero"><span>วันนี้ทำไปแล้ว</span><b>${tn} ครั้ง</b><span>${tn?'ทั้งหมดตั้งแต่เริ่มใช้ '+allN+' ครั้ง':'ยังไม่ได้ทำอะไรเลย รอเตือนก่อน'}</span></div>
+    <div class="tiles">${KINDS.map(k=>`<div style="--c:var(--${k.id})"><b>${th[k.id]?.n||0}</b>${k.name} (${k.unit})</div>`).join('')}</div>
+    <h2>7 วันล่าสุด${Math.max(...wk)?' — ทำ'+best.name+'เยอะสุด':''}</h2>
+    <div class="week">${days.map((d,i)=>{const n=dayTot(d);return `<div class="day ${i===6?'today':''}">
+      <span class="d">${i===6?'วันนี้':d.toLocaleDateString('th-TH',{weekday:'short',day:'numeric'})}</span>
+      <span class="track" style="width:${Math.max(n/max*100,n?6:100)}%">${KINDS.map(k=>{const v=tot(d,k.id);return v?`<i style="flex:${v};background:var(--${k.id})" title="${k.name} ${v}"></i>`:''}).join('')}</span>
+      <span class="n">${n}</span></div>`}).join('')}</div>
+    <div class="legend">${KINDS.map(k=>`<span style="--c:var(--${k.id})">${k.name}</span>`).join('')}</div>
+    ${lat?`<h2>วันนี้กดหยุดเร็วแค่ไหน</h2><div class="rows">${lat}</div>`:''}
+    <h2>รวมทั้งหมด</h2>
+    <div class="rows">${KINDS.map(k=>`<div class="row"><span>${k.name}</span><b>${all[k.id]||0} ${k.unit}</b></div>`).join('')}</div>`;
+}
+function renderSet(){
+  const s=S.set;
+  const opt=(arr,v)=>arr.map(x=>`<option value="${x}" ${x===v?'selected':''}>${human(x)}</option>`).join('');
+  $('#v-set').innerHTML=`
+    <div class="set"><p>โหมดนาฬิกาปลุก<small>ดังวนไม่หยุดจนกว่าจะกด "หยุด" — ถ้าปิดจะดังแค่ครั้งเดียวตอนถึงเวลา</small></p>
+      <button class="sw" id="s-alarm" aria-pressed="${s.alarm}" style="--c:var(--tok)" aria-label="โหมดนาฬิกาปลุก"></button></div>
+    <div class="set"><p>ความดังเสียง<small>${Math.round(s.vol*100)}%</small></p>
+      <input type="range" id="s-vol" min="0" max="1" step="0.05" value="${s.vol}" aria-label="ความดัง"></div>
+    <div class="set"><p>แจ้งเตือนซ้ำทุก<small>ถ้ายังไม่กดหยุด จะส่งแจ้งเตือนซ้ำ</small></p>
+      <select id="s-nag">${opt([15,30,60,180,300],s.nag)}</select></div>
+    <div class="set"><p>ปุ่มเลื่อนปลุก<small>กด "เลื่อน" แล้วจะดังอีกครั้งหลังจากนี้</small></p>
+      <select id="s-snooze">${opt([30,60,120,300,600],s.snooze)}</select></div>
+    ${'wakeLock' in navigator?`<div class="set"><p>เปิดจอค้างไว้<small>สำหรับมือถือ: จอไม่ดับ จะได้ไม่พลาดการเตือน</small></p>
+      <button class="sw" id="s-awake" aria-pressed="${!!s.awake}" style="--c:var(--water)" aria-label="เปิดจอค้างไว้"></button></div>`:''}
+    <div class="set"><p>ลองเสียงดู</p><button id="s-test">เล่นเสียง</button></div>
+    <div class="set"><p>ล้างสถิติทั้งหมด<small>ตัวนับในแดชบอร์ดจะกลับเป็น 0</small></p><button class="danger" id="s-reset">ล้าง</button></div>`;
+}
+function setSec(id,sec){
+  const st=S.k[id];sec=Math.max(5,Math.min(36000,Math.round(sec)||st.sec));
+  st.sec=sec;if(!st.pending)st.next=Date.now()+sec*1000;save();renderCards();
+}
+function show(v){
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.v===v);
+  for(const s of document.querySelectorAll('.view'))s.classList.toggle('on',s.id==='v-'+v);
+  if(v==='dash')renderDash();if(v==='set')renderSet();
+}
+
+/* ---------- events ---------- */
+let resetArm=0;
+document.addEventListener('click',e=>{
+  audio();
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.stop)stop(d.stop);
+  else if(d.snz)snooze(d.snz);
+  else if(d.sw)toggle(d.sw);
+  else if(d.s)setSec(d.k,+d.s);
+  else if(d.v)show(d.v);
+  else if(b.id==='test')fire(pick(KINDS.filter(k=>!S.k[k.id].pending))||KINDS[0]);
+  else if(b.id==='s-alarm'){S.set.alarm=!S.set.alarm;save();renderSet();renderAlerts()}
+  else if(b.id==='s-awake'){S.set.awake=!S.set.awake;save();renderSet();wake()}
+  else if(b.id==='s-test')ring(KINDS[0]);
+  else if(b.id==='s-reset'){
+    if(Date.now()-resetArm<4000){S.hist={};save();renderDash();b.textContent='ล้างแล้ว';resetArm=0}
+    else{resetArm=Date.now();b.textContent='กดอีกครั้งเพื่อยืนยัน'}
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.min||t.dataset.sec){
+    const id=t.dataset.min||t.dataset.sec;
+    const m=+document.querySelector(`[data-min="${id}"]`).value||0,s=+document.querySelector(`[data-sec="${id}"]`).value||0;
+    if(m||s)setSec(id,m*60+s);
+  }
+  else if(t.id==='s-nag'){S.set.nag=+t.value;save()}
+  else if(t.id==='s-snooze'){S.set.snooze=+t.value;save();renderAlerts()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='s-vol'){S.set.vol=+e.target.value;save();e.target.previousElementSibling.querySelector('small').textContent=Math.round(S.set.vol*100)+'%'}});
+
+renderAlerts();renderCards();setTitle();
+let shownDay=dkey();
+function step(){loop();if(dkey()!==shownDay){shownDay=dkey();renderDash()}}
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),500)'],{type:'text/javascript'})));w.onmessage=step}
+catch(e){setInterval(step,500)}
+
+/* ---------- install / permission / sound bar ---------- */
+let installEvt=null,lock=null;
+const ua=navigator.userAgent;
+const ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const phone=ios||/Android/.test(ua);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function renderBar(){
+  const p=perm();
+  let h='';
+  if(p==='default')h+='<button class="main" id="perm">เปิดแจ้งเตือน</button>';
+  if(installEvt)h+='<button class="main" id="inst">ติดตั้งเป็นแอป</button>';
+  if(ac&&ac.state!=='running')h+='<button class="main" id="snd">แตะเพื่อเปิดเสียง</button>';
+  h+='<button id="test">ลองเด้งดู</button>';
+  const note=ios&&!standalone()?'iPhone: กดปุ่มแชร์ → "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดจากไอคอน'
+    :p==='denied'?'แจ้งเตือนถูกบล็อกอยู่ ต้องเปิดในตั้งค่าของเบราว์เซอร์'
+    :phone?'ต้องเปิดแอปค้างไว้บนจอ ถึงจะเตือน'
+    :'ต้องเปิดแอปค้างไว้ (ย่อหน้าต่างได้) ถึงจะเตือน';
+  $('#bar').innerHTML=h+'<span class="note">'+note+'</span>';
+}
+async function wake(){
+  try{
+    if(S.set.awake&&document.visibilityState==='visible'){
+      if(!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}
+    }else if(lock){await lock.release();lock=null}
+  }catch(e){}
+}
+document.addEventListener('click',async e=>{
+  const id=e.target.id;
+  if(id==='perm'){try{await Notification.requestPermission()}catch(_){}renderBar()}
+  else if(id==='inst'&&installEvt){const ev=installEvt;installEvt=null;ev.prompt();await ev.userChoice.catch(()=>{});renderBar()}
+});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderBar()});
+addEventListener('appinstalled',()=>{installEvt=null;renderBar()});
+document.addEventListener('visibilitychange',()=>{wake();if(document.visibilityState==='visible')step()});
+addEventListener('storage',e=>{if(e.key===K&&e.newValue){S=JSON.parse(e.newValue);renderAlerts();renderCards();setTitle()}});
+audio();if(ac)ac.onstatechange=renderBar;
+renderBar();wake();
+}
+</script>
+</body>
+</html>
